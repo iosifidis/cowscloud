@@ -1,0 +1,456 @@
+<!DOCTYPE html><html lang="el"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CowsCloud — Καρτέλα Αγελάδας (EL-1042)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#15803D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#166534',
+        'light-primary-container': '#DCFCE7',
+        'light-on-primary-container': '#14532D',
+        'light-secondary': '#436648',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#0F172A',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#0F172A',
+        'light-surface': '#FFFFFF',
+        'light-surface-subtle': '#F1F5F9',
+        'light-on-surface': '#0F172A',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#CBD5E1',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEF2F2',
+        'light-on-error-container': '#991B1B',
+        'light-warning': '#D97706',
+        'light-on-warning': '#0F172A',
+        'light-warning-container': '#FFFBEB',
+        'light-on-warning-container': '#92400E',
+        'light-info': '#2563EB',
+        'light-on-info': '#FFFFFF',
+        'light-info-container': '#EFF6FF',
+        'light-on-info-container': '#1E40AF',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Noto Sans"', 'sans-serif'],
+        'label': ['"Noto Sans"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'headline-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full flex flex-col lg:flex-row" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Desktop Left Sidebar (Shell Parity) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-light-surface border-r border-light-outline-variant min-h-[884px] sticky top-0" data-stitch-vh="min-h-[884px]===min-h-screen">
+      <div class="p-gutter-lg border-b border-light-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-md bg-light-primary-container text-light-primary flex items-center justify-center shrink-0">
+          <svg width="24" height="24" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M8 10C5.5 10 4 11.8 4 14C4 15.6 5 16.8 6.5 17.2L8.5 13.5L8 10Z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+            <path d="M28 10C30.5 10 32 11.8 32 14C32 15.6 31 16.8 29.5 17.2L27.5 13.5L28 10Z" fill="currentColor" fill-opacity="0.25" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path>
+            <path d="M9 11.5C9 9.567 10.567 8 12.5 8H23.5C25.433 8 27 9.567 27 11.5V21C27 25.4183 23.4183 29 19 29H17C12.5817 29 9 25.4183 9 21V11.5Z" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="2.2"></path>
+            <path d="M18 11C18 11 21.5 12.2 21.5 15.5C21.5 17.2 19.9 18.5 18 18.5C16.1 18.5 14.5 17.2 14.5 15.5C14.5 12.2 18 11 18 11Z" fill="currentColor"></path>
+            <rect x="12" y="21.5" width="12" height="6" rx="3" fill="currentColor" fill-opacity="0.2" stroke="currentColor" stroke-width="1.8"></rect>
+          </svg>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">CowsCloud</span>
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Μονάδα Θεσσαλίας</span>
+        </div>
+      </div>
+
+      <nav aria-label="Κύρια πλοήγηση" class="flex-1 p-gutter-md flex flex-col gap-gutter-xs">
+        <a href="#dashboard" class="flex items-center gap-gutter-sm px-gutter-md h-12 rounded-md text-light-on-surface-variant hover:bg-light-surface-subtle hover:text-light-on-surface transition-colors duration-state-change ease-state-change font-label text-label-md">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+          <span data-design-text-token="label-md">Αρχική</span>
+        </a>
+        <a href="#herd" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-md h-12 rounded-md bg-light-primary-container text-light-on-primary-container font-headline text-label-md">
+          <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">pets</span>
+          <span data-design-text-token="label-md">Κοπάδι</span>
+        </a>
+        <a href="#metrics" class="flex items-center gap-gutter-sm px-gutter-md h-12 rounded-md text-light-on-surface-variant hover:bg-light-surface-subtle hover:text-light-on-surface transition-colors duration-state-change ease-state-change font-label text-label-md">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">monitoring</span>
+          <span data-design-text-token="label-md">Δείκτες</span>
+        </a>
+        <a href="#menu" class="flex items-center gap-gutter-sm px-gutter-md h-12 rounded-md text-light-on-surface-variant hover:bg-light-surface-subtle hover:text-light-on-surface transition-colors duration-state-change ease-state-change font-label text-label-md">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">grid_view</span>
+          <span data-design-text-token="label-md">Μενού</span>
+        </a>
+
+        <div class="my-gutter-sm border-t border-light-outline-variant"></div>
+
+        <a href="#users" class="flex items-center gap-gutter-sm px-gutter-md h-12 rounded-md text-light-on-surface-variant hover:bg-light-surface-subtle hover:text-light-on-surface transition-colors duration-state-change ease-state-change font-label text-label-md">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">group</span>
+          <span data-design-text-token="label-md">Χρήστες</span>
+        </a>
+        <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-md h-12 rounded-md text-light-on-surface-variant hover:bg-light-surface-subtle hover:text-light-on-surface transition-colors duration-state-change ease-state-change font-label text-label-md">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-md">Ρυθμίσεις</span>
+        </a>
+      </nav>
+    </aside>
+
+    <!-- Main Content Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Contextual Detail Header: Back button + Title + Actions Menu -->
+      <header class="bg-light-surface border-b border-light-outline-variant px-page-margin lg:px-gutter-xl py-gutter-sm flex items-center justify-between gap-gutter-md sticky top-0 z-20 min-h-16">
+        <a href="#herd" class="inline-flex items-center gap-gutter-xs h-12 px-gutter-sm -ml-2 rounded-md text-light-primary font-headline text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary shrink-0">
+          <span data-design-text-token="label-lg">← Κοπάδι</span>
+        </a>
+
+        <span class="hidden sm:inline font-headline text-title-md text-light-on-surface truncate" data-design-text-token="title-md">
+          Καρτέλα Αγελάδας
+        </span>
+
+        <!-- Secondary Actions Menu -->
+        <div class="relative shrink-0">
+          <button id="header-menu-btn" type="button" aria-label="Ενέργειες καρτέλας" aria-expanded="false" aria-haspopup="menu" class="inline-flex items-center justify-center w-12 h-12 rounded-md text-light-on-surface-variant hover:bg-light-surface-subtle hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">more_vert</span>
+          </button>
+
+          <div id="header-menu-dropdown" role="menu" hidden class="absolute right-0 mt-2 w-56 rounded-lg bg-light-surface border border-light-outline-variant shadow-lg py-gutter-xs z-30">
+            <button type="button" role="menuitem" class="menu-action w-full flex items-center gap-gutter-sm px-gutter-md h-12 text-left text-light-on-surface hover:bg-light-surface-subtle font-body text-body-md">
+              <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">edit</span>
+              <span data-design-text-token="body-md">Επεξεργασία</span>
+            </button>
+            <button type="button" role="menuitem" class="menu-action w-full flex items-center gap-gutter-sm px-gutter-md h-12 text-left text-light-on-surface hover:bg-light-surface-subtle font-body text-body-md">
+              <span class="material-symbols-outlined text-title-lg text-light-on-surface-variant" aria-hidden="true">picture_as_pdf</span>
+              <span data-design-text-token="body-md">Εκτύπωση PDF</span>
+            </button>
+            <div class="my-1 border-t border-light-outline-variant"></div>
+            <button type="button" role="menuitem" class="menu-action w-full flex items-center gap-gutter-sm px-gutter-md h-12 text-left text-light-error hover:bg-light-error-container font-body text-body-md">
+              <span class="material-symbols-outlined text-title-lg" aria-hidden="true">archive</span>
+              <span data-design-text-token="body-md">Αρχειοθέτηση</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Workspace -->
+      <main class="flex-1 w-full max-w-5xl mx-auto px-page-margin lg:px-gutter-xl py-gutter-lg pb-28 lg:pb-gutter-xl flex flex-col gap-gutter-lg">
+
+        <!-- Prominent Animal Header Card -->
+        <section aria-labelledby="animal-name" class="bg-light-surface border border-light-outline-variant rounded-xl shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+          <div class="flex flex-wrap items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <div class="flex items-center gap-gutter-sm flex-wrap">
+                <span class="px-2.5 py-1 rounded-sm bg-light-surface-subtle border border-light-outline-variant font-mono text-mono-sm text-light-on-surface tabular-nums" data-design-text-token="mono-sm">
+                  EL-1042
+                </span>
+                <span class="px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-headline text-label-sm" data-design-text-token="label-sm">
+                  Ενεργή
+                </span>
+              </div>
+              <h1 id="animal-name" class="font-headline text-headline-lg text-light-on-surface" data-design-text-token="headline-lg">
+                Μπέλα
+              </h1>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Φυλή</span>
+              <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Holstein</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ημ. Γέννησης</span>
+              <span class="font-headline text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">14/03/2021 (5 ετών)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Row of 4 BIG Quick Action Buttons (2x2 on mobile, 4 in a row on desktop) -->
+        <section aria-label="Γρήγορες ενέργειες" class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
+          <!-- 1. + Καταχώρηση Τ.Σ. (blue) -->
+          <button type="button" class="quick-action-btn flex items-center justify-center gap-gutter-xs min-h-14 px-gutter-md py-gutter-sm rounded-md bg-light-info text-light-on-info shadow-sm transition-opacity duration-state-change ease-state-change hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-info focus-visible:ring-offset-2">
+            <span class="font-headline text-label-md text-center" data-design-text-token="label-md">+ Καταχώρηση Τ.Σ.</span>
+          </button>
+
+          <!-- 2. + Τοκετός (green) -->
+          <button type="button" class="quick-action-btn flex items-center justify-center gap-gutter-xs min-h-14 px-gutter-md py-gutter-sm rounded-md bg-light-primary text-light-on-primary shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span class="font-headline text-label-md text-center" data-design-text-token="label-md">+ Τοκετός</span>
+          </button>
+
+          <!-- 3. + Γαλακτομέτρηση (amber) -->
+          <button type="button" class="quick-action-btn flex items-center justify-center gap-gutter-xs min-h-14 px-gutter-md py-gutter-sm rounded-md bg-light-warning text-light-on-warning shadow-sm transition-opacity duration-state-change ease-state-change hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-warning focus-visible:ring-offset-2">
+            <span class="font-headline text-label-md text-center" data-design-text-token="label-md">+ Γαλακτομέτρηση</span>
+          </button>
+
+          <!-- 4. + Παρατήρηση (slate) -->
+          <button type="button" class="quick-action-btn flex items-center justify-center gap-gutter-xs min-h-14 px-gutter-md py-gutter-sm rounded-md bg-light-secondary-container border border-light-outline-variant text-light-on-secondary-container shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span class="font-headline text-label-md text-center" data-design-text-token="label-md">+ Παρατήρηση</span>
+          </button>
+        </section>
+
+        <!-- Scrollable Tab Bar -->
+        <section aria-label="Καρτέλες πληροφοριών" class="flex flex-col gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm overflow-x-auto pb-1 border-b border-light-outline-variant" role="tablist">
+            <button type="button" role="tab" aria-selected="true" data-tab-target="tab-reproduction" class="detail-tab shrink-0 h-12 px-gutter-md rounded-t-md border-b-2 border-light-primary text-light-primary font-headline text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span data-design-text-token="label-md">Αναπαραγωγή</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab-target="tab-production" class="detail-tab shrink-0 h-12 px-gutter-md rounded-t-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span data-design-text-token="label-md">Παραγωγή (Γ.Π.)</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab-target="tab-genealogy" class="detail-tab shrink-0 h-12 px-gutter-md rounded-t-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span data-design-text-token="label-md">Γενεαλογία</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" data-tab-target="tab-notes" class="detail-tab shrink-0 h-12 px-gutter-md rounded-t-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+              <span data-design-text-token="label-md">Παρατηρήσεις</span>
+            </button>
+          </div>
+
+          <!-- Active Tab: Αναπαραγωγή -->
+          <div id="tab-reproduction" role="tabpanel" class="tab-panel flex flex-col gap-gutter-md">
+            <!-- Cycle 3 (Τρέχων) -->
+            <article class="bg-light-surface border-2 border-light-info/40 rounded-xl shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-9 h-9 rounded-md bg-light-info-container text-light-on-info-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">stethoscope</span>
+                  </span>
+                  <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">
+                    Κύκλος 3 (Τρέχων)
+                  </h2>
+                </div>
+                <span id="pregnancy-status-badge" class="px-3 py-1 rounded-full bg-light-warning-container text-light-on-warning-container font-headline text-label-sm" data-design-text-token="label-sm">
+                  Εκκρεμεί έλεγχος
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md py-gutter-sm border-y border-light-outline-variant">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ημ. Τεχνητής Σπερματέγχυσης (Τ.Σ.)</span>
+                  <span class="font-headline text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">12/10/2026</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Ταύρος</span>
+                  <span class="font-mono text-mono-sm text-light-on-surface" data-design-text-token="mono-sm">THUNDER-99</span>
+                </div>
+              </div>
+
+              <div id="pregnancy-actions" class="grid grid-cols-2 gap-gutter-sm">
+                <button id="btn-preg-confirm" type="button" class="inline-flex items-center justify-center gap-gutter-xs h-12 px-gutter-md rounded-md bg-light-primary text-light-on-primary font-headline text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">check_circle</span>
+                  <span data-design-text-token="label-md">Επιβεβαίωση</span>
+                </button>
+                <button id="btn-preg-negative" type="button" class="inline-flex items-center justify-center gap-gutter-xs h-12 px-gutter-md rounded-md bg-light-error-container border border-light-error/30 text-light-on-error-container font-headline text-label-md transition-colors duration-state-change ease-state-change hover:bg-light-error hover:text-light-on-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">cancel</span>
+                  <span data-design-text-token="label-md">Αρνητικό</span>
+                </button>
+              </div>
+            </article>
+
+            <!-- Cycle 2 -->
+            <article class="bg-light-surface border border-light-outline-variant rounded-xl shadow-sm p-gutter-lg flex flex-col gap-gutter-md">
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <span class="w-9 h-9 rounded-md bg-light-primary-container text-light-on-primary-container flex items-center justify-center shrink-0">
+                    <span class="material-symbols-outlined text-title-lg" aria-hidden="true">task_alt</span>
+                  </span>
+                  <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">
+                    Κύκλος 2
+                  </h2>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-light-surface-subtle text-light-on-surface-variant font-label text-label-sm" data-design-text-token="label-sm">
+                  Ολοκληρωμένος
+                </span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md pt-gutter-sm border-t border-light-outline-variant">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Τοκετός</span>
+                  <span class="font-headline text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">02/08/2026</span>
+                </div>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Πολλαπλότητα</span>
+                  <span class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">1 (Θηλυκό: EL-1290)</span>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Tab: Παραγωγή (Γ.Π.) -->
+          <div id="tab-production" role="tabpanel" hidden class="tab-panel bg-light-surface border border-light-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Παραγωγή Γάλακτος (3η Γ.Π.)</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Τελευταία γαλακτομέτρηση: 34,5 λίτρα/ημέρα (15/12/2026).
+            </p>
+          </div>
+
+          <!-- Tab: Γενεαλογία -->
+          <div id="tab-genealogy" role="tabpanel" hidden class="tab-panel bg-light-surface border border-light-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Γενεαλογία</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Μητέρα: EL-0712 (Λίζα) • Πατέρας: NORDIC-44.
+            </p>
+          </div>
+
+          <!-- Tab: Παρατηρήσεις -->
+          <div id="tab-notes" role="tabpanel" hidden class="tab-panel bg-light-surface border border-light-outline-variant rounded-xl p-gutter-lg flex flex-col gap-gutter-sm">
+            <h2 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Παρατηρήσεις</h2>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+              Καλή θρεπτική κατάσταση. Προγραμματισμένος έλεγχος οπλών τον Ιανουάριο.
+            </p>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Mobile Fixed Bottom Navigation Bar (Shell Parity) -->
+    <nav aria-label="Κινητή πλοήγηση" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-light-surface border-t border-light-outline-variant px-gutter-sm py-1.5 grid grid-cols-4 gap-gutter-xs">
+      <a href="#dashboard" class="flex flex-col items-center justify-center min-h-14 rounded-md text-light-on-surface-variant hover:bg-light-surface-subtle gap-0.5">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Αρχική</span>
+      </a>
+      <a href="#herd" aria-current="page" class="flex flex-col items-center justify-center min-h-14 rounded-md bg-light-primary-container text-light-on-primary-container gap-0.5">
+        <span class="material-symbols-outlined text-title-lg" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">pets</span>
+        <span class="font-headline text-label-sm" data-design-text-token="label-sm">Κοπάδι</span>
+      </a>
+      <a href="#metrics" class="flex flex-col items-center justify-center min-h-14 rounded-md text-light-on-surface-variant hover:bg-light-surface-subtle gap-0.5">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">monitoring</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Δείκτες</span>
+      </a>
+      <a href="#menu" class="flex flex-col items-center justify-center min-h-14 rounded-md text-light-on-surface-variant hover:bg-light-surface-subtle gap-0.5">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">grid_view</span>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Μενού</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const menuBtn = document.getElementById('header-menu-btn');
+      const menuDropdown = document.getElementById('header-menu-dropdown');
+
+      menuBtn.addEventListener('click', function () {
+        const isOpen = !menuDropdown.hidden;
+        menuDropdown.hidden = isOpen;
+        menuBtn.setAttribute('aria-expanded', String(!isOpen));
+      });
+
+      document.querySelectorAll('.menu-action').forEach(function (item) {
+        item.addEventListener('click', function () {
+          menuDropdown.hidden = true;
+          menuBtn.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      const tabs = document.querySelectorAll('.detail-tab');
+      const panels = document.querySelectorAll('.tab-panel');
+
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const targetId = tab.getAttribute('data-tab-target');
+          tabs.forEach(function (t) {
+            const selected = t === tab;
+            t.setAttribute('aria-selected', String(selected));
+            if (selected) {
+              t.className = 'detail-tab shrink-0 h-12 px-gutter-md rounded-t-md border-b-2 border-light-primary text-light-primary font-headline text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary';
+            } else {
+              t.className = 'detail-tab shrink-0 h-12 px-gutter-md rounded-t-md border-b-2 border-transparent text-light-on-surface-variant hover:text-light-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary';
+            }
+          });
+          panels.forEach(function (p) {
+            p.hidden = p.id !== targetId;
+          });
+        });
+      });
+
+      const statusBadge = document.getElementById('pregnancy-status-badge');
+      const btnConfirm = document.getElementById('btn-preg-confirm');
+      const btnNegative = document.getElementById('btn-preg-negative');
+
+      btnConfirm.addEventListener('click', function () {
+        statusBadge.textContent = 'Έγκυος';
+        statusBadge.className = 'px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-headline text-label-sm';
+      });
+
+      btnNegative.addEventListener('click', function () {
+        statusBadge.textContent = 'Αρνητικό';
+        statusBadge.className = 'px-3 py-1 rounded-full bg-light-error-container text-light-on-error-container font-headline text-label-sm';
+      });
+    })();
+  </script>
+
+
+</body></html>
