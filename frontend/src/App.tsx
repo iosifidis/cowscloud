@@ -2,17 +2,17 @@ import { useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from './auth/AuthContext';
 import { AppShell, type AppRoute } from './components/AppShell';
+import { CowDetailPage } from './pages/CowDetailPage';
+import { CowsListPage } from './pages/CowsListPage';
+import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 
-const ROUTE_TITLES: Record<AppRoute, { title: string; subtitle: string }> = {
-  dashboard: {
-    title: 'Πίνακας Ελέγχου',
-    subtitle: 'Ημερήσιες ειδοποιήσεις και οδηγίες μονάδας (θα υλοποιηθεί στο TICKET-09).',
-  },
-  cows: {
-    title: 'Κοπάδι Αγελάδων',
-    subtitle: 'Λίστα, αναζήτηση και καρτέλες ζώων (θα υλοποιηθεί στο TICKET-09).',
-  },
+interface ParsedLocation {
+  route: AppRoute;
+  cowId: number | null;
+}
+
+const PLACEHOLDER_TITLES: Record<'analytics' | 'users' | 'settings', { title: string; subtitle: string }> = {
   analytics: {
     title: 'Αναπαραγωγικοί Δείκτες',
     subtitle: 'Ιστορικοί και προβλεπόμενοι δείκτες KPI (θα υλοποιηθεί στο TICKET-10).',
@@ -27,27 +27,36 @@ const ROUTE_TITLES: Record<AppRoute, { title: string; subtitle: string }> = {
   },
 };
 
-function parseHashRoute(): AppRoute {
-  const hash = window.location.hash.replace(/^#\/?/, '') as AppRoute;
-  if (hash in ROUTE_TITLES) {
-    return hash;
+function parseHashLocation(): ParsedLocation {
+  const raw = window.location.hash.replace(/^#\/?/, '');
+  const match = raw.match(/^cows\/(\d+)$/);
+  if (match) {
+    return { route: 'cows', cowId: Number(match[1]) };
   }
-  return 'dashboard';
+  if (raw === 'cows' || raw === 'analytics' || raw === 'users' || raw === 'settings' || raw === 'dashboard') {
+    return { route: raw, cowId: null };
+  }
+  return { route: 'dashboard', cowId: null };
 }
 
 export function App() {
   const { user, loading, hasRole } = useAuth();
-  const [route, setRoute] = useState<AppRoute>(parseHashRoute);
+  const [loc, setLoc] = useState<ParsedLocation>(parseHashLocation);
 
   useEffect(() => {
-    const onHashChange = () => setRoute(parseHashRoute());
+    const onHashChange = () => setLoc(parseHashLocation());
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
   const navigate = (target: AppRoute) => {
     window.location.hash = `#/${target}`;
-    setRoute(target);
+    setLoc({ route: target, cowId: null });
+  };
+
+  const openCow = (cowId: number) => {
+    window.location.hash = `#/cows/${cowId}`;
+    setLoc({ route: 'cows', cowId });
   };
 
   if (loading) {
@@ -65,25 +74,41 @@ export function App() {
     return <LoginPage />;
   }
 
-  // Guard role-restricted routes
-  let activeRoute = route;
+  let activeRoute = loc.route;
+  let activeCowId = loc.cowId;
   if (activeRoute === 'users' && !hasRole('admin')) {
     activeRoute = 'dashboard';
+    activeCowId = null;
   }
   if (activeRoute === 'settings' && !hasRole('admin', 'farmer')) {
     activeRoute = 'dashboard';
+    activeCowId = null;
   }
 
-  const info = ROUTE_TITLES[activeRoute];
-
-  return (
-    <AppShell route={activeRoute} onNavigate={navigate}>
+  const renderContent = () => {
+    if (activeRoute === 'dashboard') {
+      return <DashboardPage onOpenCow={openCow} />;
+    }
+    if (activeRoute === 'cows') {
+      if (activeCowId != null) {
+        return <CowDetailPage cowId={activeCowId} onBack={() => navigate('cows')} />;
+      }
+      return <CowsListPage onOpenCow={openCow} />;
+    }
+    const info = PLACEHOLDER_TITLES[activeRoute];
+    return (
       <section className="rounded-2xl border border-light-outline-variant dark:border-slate-800 bg-light-surface dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-2">
         <h1 className="text-2xl font-bold tracking-tight">{info.title}</h1>
         <p className="text-sm sm:text-base text-light-on-surface-variant dark:text-slate-400">
           {info.subtitle}
         </p>
       </section>
+    );
+  };
+
+  return (
+    <AppShell route={activeRoute} onNavigate={navigate}>
+      {renderContent()}
     </AppShell>
   );
 }
