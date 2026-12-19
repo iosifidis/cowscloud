@@ -223,6 +223,24 @@ func (h *CowsHandler) Get(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	calvings, err := fetchCalvingsForCow(r.Context(), h.DB, id)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "σφάλμα ανάκτησης τοκετών")
+		return
+	}
+
+	inseminations, err := fetchInseminationsForCow(r.Context(), h.DB, id)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "σφάλμα ανάκτησης Τ.Σ.")
+		return
+	}
+
+	lactations, err := fetchLactationsForCow(r.Context(), h.DB, id)
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "σφάλμα ανάκτησης γαλακτικών περιόδων")
+		return
+	}
+
 	notes, err := fetchNotesForCow(r.Context(), h.DB, id)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "σφάλμα ανάκτησης παρατηρήσεων")
@@ -232,9 +250,9 @@ func (h *CowsHandler) Get(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, map[string]any{
 		"cow":           cow,
 		"pedigree":      pedigree,
-		"calvings":      []any{},
-		"inseminations": []any{},
-		"lactations":    []any{},
+		"calvings":      calvings,
+		"inseminations": inseminations,
+		"lactations":    lactations,
 		"notes":         notes,
 	})
 }
