@@ -96,3 +96,6 @@ npm run dev
 cd backend && go vet ./... && go test -v ./...
 cd frontend && npm run build
 ```
+
+## Άδεια Χρήσης
+Το CowsCloud διατίθεται υπό την άδεια **GNU Affero General Public License v3.0 (AGPL-3.0)**. Δείτε το αρχείο [LICENSE](file:///home/iosifidis/Development/cowscloud/LICENSE) για περισσότερες λεπτομέρειες.
