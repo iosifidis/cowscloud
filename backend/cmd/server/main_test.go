@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"cowscloud/backend/internal/auth"
 	"cowscloud/backend/internal/db"
 )
 
@@ -22,7 +23,7 @@ func TestHealthEndpoint(t *testing.T) {
 		t.Fatalf("db.Migrate() error = %v", err)
 	}
 
-	router := newRouter(conn)
+	router := newRouter(conn, auth.NewTokenManager("test-secret-for-health"))
 
 	req := httptest.NewRequest(http.MethodGet, "/health", nil)
 	rec := httptest.NewRecorder()

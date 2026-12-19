@@ -12,6 +12,8 @@ import (
 	"syscall"
 	"time"
 
+	"cowscloud/backend/internal/api"
+	"cowscloud/backend/internal/auth"
 	"cowscloud/backend/internal/db"
 )
 
@@ -20,9 +22,24 @@ type healthResponse struct {
 	DB     string `json:"db"`
 }
 
-func newRouter(conn *sql.DB) http.Handler {
+func newRouter(conn *sql.DB, tm *auth.TokenManager) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", healthHandler(conn))
+
+	authH := &api.AuthHandler{DB: conn, Tokens: tm}
+	usersH := &api.UsersHandler{DB: conn}
+
+	requireAuth := auth.RequireAuth(conn, tm)
+	requireAdmin := auth.RequireRole("admin")
+
+	mux.HandleFunc("POST /api/v1/auth/login", authH.Login)
+	mux.HandleFunc("POST /api/v1/auth/logout", authH.Logout)
+	mux.Handle("GET /api/v1/auth/me", requireAuth(http.HandlerFunc(authH.Me)))
+
+	mux.Handle("GET /api/v1/users", requireAuth(requireAdmin(http.HandlerFunc(usersH.List))))
+	mux.Handle("POST /api/v1/users", requireAuth(requireAdmin(http.HandlerFunc(usersH.Create))))
+	mux.Handle("PUT /api/v1/users/{id}", requireAuth(requireAdmin(http.HandlerFunc(usersH.Update))))
+
 	return mux
 }
 
@@ -70,6 +87,8 @@ func main() {
 		log.Fatalf("failed to seed database: %v", err)
 	}
 
+	tm := auth.NewTokenManager("")
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
@@ -77,7 +96,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              ":" + port,
-		Handler:           newRouter(conn),
+		Handler:           newRouter(conn, tm),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 
