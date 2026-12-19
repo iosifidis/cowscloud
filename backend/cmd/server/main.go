@@ -45,8 +45,9 @@ func newRouter(conn *sql.DB, tm *auth.TokenManager, staticDir string) http.Handl
 	requireAdmin := auth.RequireRole("admin")
 	requireFarmerOrAdmin := auth.RequireRole("admin", "farmer")
 	requireStaff := auth.RequireRole("admin", "farmer", "worker")
+	loginLimiter := auth.NewRateLimiter(10, time.Minute)
 
-	mux.HandleFunc("POST /api/v1/auth/login", authH.Login)
+	mux.Handle("POST /api/v1/auth/login", loginLimiter.Middleware(http.HandlerFunc(authH.Login)))
 	mux.HandleFunc("POST /api/v1/auth/logout", authH.Logout)
 	mux.Handle("GET /api/v1/auth/me", requireAuth(http.HandlerFunc(authH.Me)))
 
@@ -79,7 +80,16 @@ func newRouter(conn *sql.DB, tm *auth.TokenManager, staticDir string) http.Handl
 		}
 	}
 
-	return mux
+	return securityHeaders(mux)
+}
+
+func securityHeaders(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("Referrer-Policy", "strict-origin-when-cross-origin")
+		next.ServeHTTP(w, r)
+	})
 }
 
 func spaHandler(staticDir string) http.HandlerFunc {

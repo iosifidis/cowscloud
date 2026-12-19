@@ -4,7 +4,6 @@ import (
 	"database/sql"
 	"net/http"
 	"strings"
-	"time"
 
 	"cowscloud/backend/internal/alerts"
 )
@@ -17,22 +16,10 @@ type AlertsHandler struct {
 // List evaluates the 9 daily alert rules as of the requested date (default today).
 func (h *AlertsHandler) List(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	asOfStr := strings.TrimSpace(q.Get("as_of"))
-	var asOf time.Time
-	if asOfStr == "" {
-		now := time.Now()
-		asOf = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
-	} else {
-		if !isValidISODate(asOfStr) {
-			writeError(w, http.StatusBadRequest, "η παράμετρος as_of πρέπει να είναι σε μορφή YYYY-MM-DD")
-			return
-		}
-		var err error
-		asOf, err = time.Parse("2006-01-02", asOfStr)
-		if err != nil {
-			writeError(w, http.StatusBadRequest, "μη έγκυρη ημερομηνία as_of")
-			return
-		}
+	asOf, err := parseAsOfDate(q.Get("as_of"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
 	}
 
 	category := strings.TrimSpace(q.Get("category"))

@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from './auth/AuthContext';
 import { AppShell, type AppRoute } from './components/AppShell';
-import { AnalyticsPage } from './pages/AnalyticsPage';
 import { CowDetailPage } from './pages/CowDetailPage';
 import { CowsListPage } from './pages/CowsListPage';
 import { DashboardPage } from './pages/DashboardPage';
 import { LoginPage } from './pages/LoginPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { UsersPage } from './pages/UsersPage';
+
+const AnalyticsPage = lazy(() =>
+  import('./pages/AnalyticsPage').then((m) => ({ default: m.AnalyticsPage })),
+);
 
 interface ParsedLocation {
   route: AppRoute;
@@ -84,7 +87,17 @@ export function App() {
       return <CowsListPage onOpenCow={openCow} />;
     }
     if (activeRoute === 'analytics') {
-      return <AnalyticsPage />;
+      return (
+        <Suspense
+          fallback={
+            <div className="py-16 flex items-center justify-center">
+              <Loader2 className="w-8 h-8 animate-spin text-light-primary dark:text-emerald-400" />
+            </div>
+          }
+        >
+          <AnalyticsPage />
+        </Suspense>
+      );
     }
     if (activeRoute === 'users') {
       return <UsersPage />;

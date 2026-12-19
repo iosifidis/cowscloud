@@ -53,13 +53,8 @@ func (h *LactationsHandler) Upsert(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	var exists int64
-	if err := h.DB.QueryRowContext(r.Context(), `SELECT id FROM cows WHERE id = ?`, cowID).Scan(&exists); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			writeError(w, http.StatusNotFound, "το ζώο δεν βρέθηκε")
-			return
-		}
-		writeError(w, http.StatusInternalServerError, "σφάλμα αναζήτησης ζώου")
+	if status, msg := ensureCowExists(r.Context(), h.DB, cowID); status != 0 {
+		writeError(w, status, msg)
 		return
 	}
 

@@ -99,4 +99,44 @@ func TestStaticSPAServing(t *testing.T) {
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "SPA_INDEX") {
 		t.Fatalf("expected SPA fallback index.html, got %d: %s", rec.Code, rec.Body.String())
 	}
+
+	// 5. Security headers are present
+	if rec.Header().Get("X-Content-Type-Options") != "nosniff" {
+		t.Fatalf("missing X-Content-Type-Options: nosniff")
+	}
+	if rec.Header().Get("X-Frame-Options") != "DENY" {
+		t.Fatalf("missing X-Frame-Options: DENY")
+	}
+	if rec.Header().Get("Referrer-Policy") != "strict-origin-when-cross-origin" {
+		t.Fatalf("missing Referrer-Policy")
+	}
+}
+
+func TestLoginRateLimit(t *testing.T) {
+	conn, err := db.Open(filepath.Join(t.TempDir(), "ratelimit.db"))
+	if err != nil {
+		t.Fatalf("db.Open() error = %v", err)
+	}
+	defer func() { _ = conn.Close() }()
+	_ = db.Migrate(context.Background(), conn)
+
+	router := newRouter(conn, auth.NewTokenManager("test-secret-rl"), "")
+	for i := 0; i < 10; i++ {
+		req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", strings.NewReader(`{"username":"x","password":"y"}`))
+		req.RemoteAddr = "10.0.0.5:12345"
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		if rec.Code != http.StatusUnauthorized {
+			t.Fatalf("attempt %d expected 401, got %d", i+1, rec.Code)
+		}
+	}
+
+	// 11th attempt within 1 minute must be rate-limited (429)
+	req := httptest.NewRequest(http.MethodPost, "/api/v1/auth/login", strings.NewReader(`{"username":"x","password":"y"}`))
+	req.RemoteAddr = "10.0.0.5:12345"
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+	if rec.Code != http.StatusTooManyRequests {
+		t.Fatalf("11th attempt expected 429, got %d", rec.Code)
+	}
 }

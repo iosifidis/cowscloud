@@ -1,11 +1,17 @@
 package api
 
 import (
+	"context"
+	"database/sql"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
+	"strings"
 	"time"
 )
+
+const maxJSONBodyBytes = 1 << 20 // 1 MiB
 
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -18,7 +24,8 @@ func writeError(w http.ResponseWriter, status int, msg string) {
 }
 
 func decodeJSON(r *http.Request, dst any) error {
-	dec := json.NewDecoder(r.Body)
+	limited := http.MaxBytesReader(nil, r.Body, maxJSONBodyBytes)
+	dec := json.NewDecoder(limited)
 	dec.DisallowUnknownFields()
 	return dec.Decode(dst)
 }
@@ -37,4 +44,32 @@ func parsePositiveID(s string) (int64, bool) {
 		return 0, false
 	}
 	return id, true
+}
+
+func parseAsOfDate(raw string) (time.Time, error) {
+	s := strings.TrimSpace(raw)
+	if s == "" {
+		now := time.Now()
+		return time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC), nil
+	}
+	if !isValidISODate(s) {
+		return time.Time{}, errors.New("η παράμετρος as_of πρέπει να είναι σε μορφή YYYY-MM-DD")
+	}
+	t, err := time.Parse("2006-01-02", s)
+	if err != nil {
+		return time.Time{}, errors.New("μη έγκυρη ημερομηνία as_of")
+	}
+	return t, nil
+}
+
+func ensureCowExists(ctx context.Context, conn *sql.DB, cowID int64) (int, string) {
+	var exists int64
+	err := conn.QueryRowContext(ctx, `SELECT id FROM cows WHERE id = ?`, cowID).Scan(&exists)
+	if err == nil {
+		return 0, ""
+	}
+	if errors.Is(err, sql.ErrNoRows) {
+		return http.StatusNotFound, "το ζώο δεν βρέθηκε"
+	}
+	return http.StatusInternalServerError, "σφάλμα αναζήτησης ζώου"
 }

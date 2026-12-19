@@ -3,8 +3,6 @@ package api
 import (
 	"database/sql"
 	"net/http"
-	"strings"
-	"time"
 
 	"cowscloud/backend/internal/analytics"
 )
@@ -26,22 +24,10 @@ func (h *AnalyticsHandler) Historical(w http.ResponseWriter, r *http.Request) {
 
 // Projected returns projected reproductive KPIs for the current lactation cycle.
 func (h *AnalyticsHandler) Projected(w http.ResponseWriter, r *http.Request) {
-	asOfStr := strings.TrimSpace(r.URL.Query().Get("as_of"))
-	var asOf time.Time
-	if asOfStr == "" {
-		now := time.Now()
-		asOf = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
-	} else {
-		if !isValidISODate(asOfStr) {
-			writeError(w, http.StatusBadRequest, "η παράμετρος as_of πρέπει να είναι σε μορφή YYYY-MM-DD")
-			return
-		}
-		var err error
-		asOf, err = time.Parse("2006-01-02", asOfStr)
-		if err != nil {
-			writeError(w, http.StatusBadRequest, "μη έγκυρη ημερομηνία as_of")
-			return
-		}
+	asOf, err := parseAsOfDate(r.URL.Query().Get("as_of"))
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err.Error())
+		return
 	}
 
 	report, err := analytics.ComputeProjected(r.Context(), h.DB, asOf)
