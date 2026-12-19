@@ -36,6 +36,8 @@ func newRouter(conn *sql.DB, tm *auth.TokenManager) http.Handler {
 	lactationsH := &api.LactationsHandler{DB: conn}
 	alertsH := &api.AlertsHandler{DB: conn}
 	analyticsH := &api.AnalyticsHandler{DB: conn}
+	exportsH := &api.ExportsHandler{DB: conn}
+	settingsH := &api.SettingsHandler{DB: conn}
 
 	requireAuth := auth.RequireAuth(conn, tm)
 	requireAdmin := auth.RequireRole("admin")
@@ -64,6 +66,10 @@ func newRouter(conn *sql.DB, tm *auth.TokenManager) http.Handler {
 	mux.Handle("GET /api/v1/alerts", requireAuth(http.HandlerFunc(alertsH.List)))
 	mux.Handle("GET /api/v1/analytics/historical", requireAuth(http.HandlerFunc(analyticsH.Historical)))
 	mux.Handle("GET /api/v1/analytics/projected", requireAuth(http.HandlerFunc(analyticsH.Projected)))
+	mux.Handle("GET /api/v1/exports/cows.csv", requireAuth(http.HandlerFunc(exportsH.CowsCSV)))
+	mux.Handle("GET /api/v1/exports/alerts.csv", requireAuth(http.HandlerFunc(exportsH.AlertsCSV)))
+	mux.Handle("GET /api/v1/settings", requireAuth(requireFarmerOrAdmin(http.HandlerFunc(settingsH.Get))))
+	mux.Handle("PUT /api/v1/settings", requireAuth(requireAdmin(http.HandlerFunc(settingsH.Update))))
 
 	return mux
 }
