@@ -1,0 +1,24 @@
+services:
+  cowscloud:
+    build: .
+    container_name: cowscloud
+    restart: unless-stopped
+    environment:
+      PORT: ${PORT:-8080}
+      DB_PATH: ${DB_PATH:-/data/cowscloud.db}
+      STATIC_DIR: ${STATIC_DIR:-/app/static}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?ADMIN_PASSWORD is required}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    volumes:
+      - ${DATA_DIR:-./data}:/data
+    # Ξεσχολιάστε για απευθείας τοπική πρόσβαση (π.χ. Raspberry Pi στο LAN χωρίς Caddy)
+    # ports:
+    #   - "8080:8080"
+    networks:
+      - web
+
+networks:
+  web:
+    external: true

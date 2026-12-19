@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
+	"strings"
 	"syscall"
 	"time"
 
@@ -22,7 +24,7 @@ type healthResponse struct {
 	DB     string `json:"db"`
 }
 
-func newRouter(conn *sql.DB, tm *auth.TokenManager) http.Handler {
+func newRouter(conn *sql.DB, tm *auth.TokenManager, staticDir string) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", healthHandler(conn))
 
@@ -71,7 +73,33 @@ func newRouter(conn *sql.DB, tm *auth.TokenManager) http.Handler {
 	mux.Handle("GET /api/v1/settings", requireAuth(requireFarmerOrAdmin(http.HandlerFunc(settingsH.Get))))
 	mux.Handle("PUT /api/v1/settings", requireAuth(requireAdmin(http.HandlerFunc(settingsH.Update))))
 
+	if staticDir != "" {
+		if info, err := os.Stat(staticDir); err == nil && info.IsDir() {
+			mux.Handle("/", spaHandler(staticDir))
+		}
+	}
+
 	return mux
+}
+
+func spaHandler(staticDir string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/health" || r.URL.Path == "/api" || strings.HasPrefix(r.URL.Path, "/api/") {
+			http.NotFound(w, r)
+			return
+		}
+
+		clean := filepath.Clean(strings.TrimPrefix(r.URL.Path, "/"))
+		if clean != "." && clean != "" {
+			candidate := filepath.Join(staticDir, clean)
+			if info, err := os.Stat(candidate); err == nil && !info.IsDir() {
+				http.ServeFile(w, r, candidate)
+				return
+			}
+		}
+
+		http.ServeFile(w, r, filepath.Join(staticDir, "index.html"))
+	}
 }
 
 func healthHandler(conn *sql.DB) http.HandlerFunc {
@@ -120,6 +148,11 @@ func main() {
 
 	tm := auth.NewTokenManager("")
 
+	staticDir := os.Getenv("STATIC_DIR")
+	if staticDir == "" {
+		staticDir = "./static"
+	}
+
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
@@ -127,7 +160,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              ":" + port,
-		Handler:           newRouter(conn, tm),
+		Handler:           newRouter(conn, tm, staticDir),
 		ReadHeaderTimeout: 5 * time.Second,
 	}
 

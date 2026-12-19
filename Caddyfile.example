@@ -1,0 +1,5 @@
+# Παράδειγμα ρυθμίσεων Caddy (αυτόματο HTTPS / Let's Encrypt)
+cowscloud.example.com {
+    encode gzip zstd
+    reverse_proxy cowscloud:8080
+}

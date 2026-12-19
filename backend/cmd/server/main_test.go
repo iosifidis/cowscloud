@@ -5,7 +5,9 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"cowscloud/backend/internal/auth"
@@ -23,7 +25,7 @@ func TestHealthEndpoint(t *testing.T) {
 		t.Fatalf("db.Migrate() error = %v", err)
 	}
 
-	router := newRouter(conn, auth.NewTokenManager("test-secret-for-health"))
+	router := newRouter(conn, auth.NewTokenManager("test-secret-for-health"), "")
 
 	req := httptest.NewRequest(http.MethodGet, "/health", nil)
 	rec := httptest.NewRecorder()
@@ -47,5 +49,54 @@ func TestHealthEndpoint(t *testing.T) {
 	router.ServeHTTP(rec2, httptest.NewRequest(http.MethodGet, "/health", nil))
 	if rec2.Code != http.StatusServiceUnavailable {
 		t.Fatalf("expected status 503 when DB closed, got %d", rec2.Code)
+	}
+}
+
+func TestStaticSPAServing(t *testing.T) {
+	conn, err := db.Open(filepath.Join(t.TempDir(), "spa.db"))
+	if err != nil {
+		t.Fatalf("db.Open() error = %v", err)
+	}
+	defer func() { _ = conn.Close() }()
+
+	staticDir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(staticDir, "assets"), 0o755); err != nil {
+		t.Fatalf("mkdir assets: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(staticDir, "index.html"), []byte("<html>SPA_INDEX</html>"), 0o644); err != nil {
+		t.Fatalf("write index.html: %v", err)
+	}
+	if err := os.WriteFile(filepath.Join(staticDir, "assets", "app.js"), []byte("console.log('ok');"), 0o644); err != nil {
+		t.Fatalf("write app.js: %v", err)
+	}
+
+	router := newRouter(conn, auth.NewTokenManager("test-secret-spa"), staticDir)
+
+	// 1. /health still returns JSON 200
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/health", nil))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"status":"ok"`) {
+		t.Fatalf("expected /health JSON, got %d: %s", rec.Code, rec.Body.String())
+	}
+
+	// 2. Unknown /api/v1/* returns 404, NOT index.html
+	rec = httptest.NewRecorder()
+	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/api/v1/nonexistent", nil))
+	if rec.Code != http.StatusNotFound || strings.Contains(rec.Body.String(), "SPA_INDEX") {
+		t.Fatalf("expected 404 for unknown /api/v1/ route, got %d: %s", rec.Code, rec.Body.String())
+	}
+
+	// 3. Static asset is served directly
+	rec = httptest.NewRecorder()
+	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/assets/app.js", nil))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "console.log('ok');") {
+		t.Fatalf("expected app.js asset, got %d: %s", rec.Code, rec.Body.String())
+	}
+
+	// 4. Client-side route falls back to index.html
+	rec = httptest.NewRecorder()
+	router.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/cows/123", nil))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "SPA_INDEX") {
+		t.Fatalf("expected SPA fallback index.html, got %d: %s", rec.Code, rec.Body.String())
 	}
 }

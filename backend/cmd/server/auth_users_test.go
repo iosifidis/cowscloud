@@ -35,7 +35,7 @@ func setupTestServer(t *testing.T) (http.Handler, *sql.DB) {
 	}
 
 	tm := auth.NewTokenManager("test-jwt-secret-32-bytes-minimum!")
-	return newRouter(conn, tm), conn
+	return newRouter(conn, tm, ""), conn
 }
 
 func doReq(t *testing.T, router http.Handler, method, path string, body any, token string, cookies ...*http.Cookie) *httptest.ResponseRecorder {
