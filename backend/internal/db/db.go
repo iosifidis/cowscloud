@@ -4,15 +4,29 @@ import (
 	"context"
 	"crypto/rand"
 	"database/sql"
+	"database/sql/driver"
 	"encoding/hex"
 	"fmt"
 	"log"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"golang.org/x/crypto/bcrypt"
-	_ "modernc.org/sqlite"
+	"modernc.org/sqlite"
 )
+
+func init() {
+	_ = sqlite.RegisterDeterministicScalarFunction("ulower", 1, func(_ *sqlite.FunctionContext, args []driver.Value) (driver.Value, error) {
+		if len(args) == 0 || args[0] == nil {
+			return "", nil
+		}
+		if s, ok := args[0].(string); ok {
+			return strings.ToLower(s), nil
+		}
+		return fmt.Sprint(args[0]), nil
+	})
+}
 
 const defaultDBPath = "./data/cowscloud.db"
 

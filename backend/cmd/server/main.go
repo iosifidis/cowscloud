@@ -28,9 +28,13 @@ func newRouter(conn *sql.DB, tm *auth.TokenManager) http.Handler {
 
 	authH := &api.AuthHandler{DB: conn, Tokens: tm}
 	usersH := &api.UsersHandler{DB: conn}
+	cowsH := &api.CowsHandler{DB: conn}
+	pedigreeH := &api.PedigreeHandler{DB: conn}
+	notesH := &api.NotesHandler{DB: conn}
 
 	requireAuth := auth.RequireAuth(conn, tm)
 	requireAdmin := auth.RequireRole("admin")
+	requireFarmerOrAdmin := auth.RequireRole("admin", "farmer")
 
 	mux.HandleFunc("POST /api/v1/auth/login", authH.Login)
 	mux.HandleFunc("POST /api/v1/auth/logout", authH.Logout)
@@ -39,6 +43,14 @@ func newRouter(conn *sql.DB, tm *auth.TokenManager) http.Handler {
 	mux.Handle("GET /api/v1/users", requireAuth(requireAdmin(http.HandlerFunc(usersH.List))))
 	mux.Handle("POST /api/v1/users", requireAuth(requireAdmin(http.HandlerFunc(usersH.Create))))
 	mux.Handle("PUT /api/v1/users/{id}", requireAuth(requireAdmin(http.HandlerFunc(usersH.Update))))
+
+	mux.Handle("GET /api/v1/cows", requireAuth(http.HandlerFunc(cowsH.List)))
+	mux.Handle("POST /api/v1/cows", requireAuth(requireFarmerOrAdmin(http.HandlerFunc(cowsH.Create))))
+	mux.Handle("GET /api/v1/cows/{id}", requireAuth(http.HandlerFunc(cowsH.Get)))
+	mux.Handle("PUT /api/v1/cows/{id}", requireAuth(requireFarmerOrAdmin(http.HandlerFunc(cowsH.Update))))
+	mux.Handle("POST /api/v1/cows/{id}/archive", requireAuth(requireFarmerOrAdmin(http.HandlerFunc(cowsH.Archive))))
+	mux.Handle("PUT /api/v1/cows/{id}/pedigree", requireAuth(requireFarmerOrAdmin(http.HandlerFunc(pedigreeH.Upsert))))
+	mux.Handle("POST /api/v1/cows/{id}/notes", requireAuth(http.HandlerFunc(notesH.Create)))
 
 	return mux
 }
