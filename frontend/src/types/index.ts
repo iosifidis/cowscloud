@@ -175,3 +175,54 @@ export interface AlertsResponse {
   total_alerts: number;
   categories: AlertCategory[];
 }
+
+export interface LostDays {
+  lost_mdtsp: number | null;
+  lost_sps: number | null;
+  lost_mdts: number | null;
+  lost_total: number | null;
+}
+
+export interface HistoricalReport {
+  eligible_cows: number;
+  mdtsp: number | null;
+  sps: number | null;
+  mdts: number | null;
+  ci: number | null;
+  lost_days: LostDays;
+}
+
+export interface SIBucket {
+  label: string;
+  count: number;
+  pct: number | null;
+  benchmark_pct: number;
+}
+
+export interface SIDistribution {
+  total_intervals: number;
+  buckets: SIBucket[];
+}
+
+export interface ProjectedReport {
+  as_of: string;
+  eligible_cows: number;
+  mdtsp: number | null;
+  sps: number | null;
+  mdts: number | null;
+  ci: number | null;
+  lost_days: LostDays;
+  first_calving_age_months: number | null;
+  conception_rate_pct: number | null;
+  si_distribution: SIDistribution;
+}
+
+export interface UserItem {
+  id: number;
+  username: string;
+  full_name: string;
+  role: Role;
+  is_active: boolean;
+  created_at: string;
+}
+

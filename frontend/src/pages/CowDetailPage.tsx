@@ -10,6 +10,7 @@ import {
   GitBranch,
   Loader2,
   Milk,
+  Printer,
   Syringe,
   X,
 } from 'lucide-react';
@@ -134,14 +135,25 @@ export function CowDetailPage({ cowId, onBack }: CowDetailPageProps) {
 
   return (
     <div className="space-y-5">
-      <button
-        type="button"
-        onClick={onBack}
-        className="min-h-12 px-4 rounded-xl border border-light-outline-variant dark:border-slate-700 bg-light-surface dark:bg-slate-900 font-semibold text-sm inline-flex items-center gap-2 hover:bg-light-surface-subtle dark:hover:bg-slate-800"
-      >
-        <ArrowLeft className="w-4 h-4" />
-        <span>Κοπάδι</span>
-      </button>
+      <div className="no-print flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={onBack}
+          className="min-h-12 px-4 rounded-xl border border-light-outline-variant dark:border-slate-700 bg-light-surface dark:bg-slate-900 font-semibold text-sm inline-flex items-center gap-2 hover:bg-light-surface-subtle dark:hover:bg-slate-800"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Κοπάδι</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="min-h-12 px-4 rounded-xl border border-light-outline-variant dark:border-slate-700 bg-light-surface dark:bg-slate-900 font-semibold text-sm inline-flex items-center gap-2 hover:bg-light-surface-subtle dark:hover:bg-slate-800"
+        >
+          <Printer className="w-4 h-4" />
+          <span>Εκτύπωση / PDF</span>
+        </button>
+      </div>
 
       {/* Header Card */}
       <section className="rounded-2xl border border-light-outline-variant dark:border-slate-800 bg-light-surface dark:bg-slate-900 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -160,7 +172,7 @@ export function CowDetailPage({ cowId, onBack }: CowDetailPageProps) {
         </div>
 
         {canEditCow && (
-          <div className="flex flex-wrap gap-2.5">
+          <div className="no-print flex flex-wrap gap-2.5">
             <button
               type="button"
               onClick={() => setModal('edit')}
@@ -184,7 +196,7 @@ export function CowDetailPage({ cowId, onBack }: CowDetailPageProps) {
       </section>
 
       {/* 4 Quick Action Touch Buttons */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="no-print grid grid-cols-2 md:grid-cols-4 gap-3">
         <button
           type="button"
           onClick={() => setModal('ai')}
